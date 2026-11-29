@@ -26,6 +26,10 @@
   AGENTS document the license and publication boundary. Git ignores credentials,
   saves, hosting output and local music. The staged source secret scan found
   only the reviewed `SAVE_KEY` localStorage identifier, not a credential.
+- GitHub rejected repository creation twice with “You have created too many
+  repositories, too quickly.” Source is committed locally; remote publication
+  remains pending. Do not mark it published or overwrite the separate `Lumen`
+  RPG repository to work around the limit.
 
 ## 2026-09-14 — Sleep, the map, the observatory, the sign-in bar
 
