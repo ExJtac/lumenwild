@@ -27,9 +27,12 @@
   saves, hosting output and local music. The staged source secret scan found
   only the reviewed `SAVE_KEY` localStorage identifier, not a credential.
 - GitHub rejected repository creation twice with “You have created too many
-  repositories, too quickly.” Source is committed locally; remote publication
-  remains pending. Do not mark it published or overwrite the separate `Lumen`
-  RPG repository to work around the limit.
+  repositories, too quickly.” A later retry succeeded: the source is public at
+  `https://github.com/ExJtac/lumenwild`, with local commit `37982874` verified
+  against the actual remote `main` ref. The separate `Lumen` RPG repository
+  was not changed. All 297 reachable source blobs were checked for credential
+  markers and excluded data paths before the first push; no matches were found.
+  This publication pass did not change runtime code or rerun application tests.
 
 ## 2026-09-14 — Sleep, the map, the observatory, the sign-in bar
 
