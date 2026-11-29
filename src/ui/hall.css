@@ -1,0 +1,99 @@
+/* The town hall panel and the talk box. Shares tokens with life.css and society.css. */
+
+/* ------------------------------------------------------------- talk box --- */
+.talk { margin-top: 6px; }
+.talk-lines { margin: 0 0 6px; padding: 0; list-style: none; max-height: 26vh; overflow-y: auto; }
+.talk-line { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+.talk-who { font-weight: 600; white-space: nowrap; font-size: 11px; color: var(--lw-dim, #9fb0bf); }
+.talk-line.is-them .talk-who { color: var(--accent, #63e8ff); }
+.talk-line.is-leader .talk-text { color: var(--lw-ink, #e8eef4); }
+.talk-line.is-them .talk-text { color: #d8b8ff; }
+.talk-line.is-pending .talk-text, .talk-line.is-pending { color: var(--lw-dim, #9fb0bf); font-style: italic; }
+.talk-empty { padding: 3px 0; color: var(--lw-dim, #9fb0bf); font-style: italic; font-size: 11.5px; }
+.talk-form, .hall-form { display: flex; gap: 6px; }
+.talk-lock { margin: 6px 0 0; font-size: 12px; line-height: 1.35; opacity: 0.8; }
+.talk-input, .hall-input {
+  flex: 1 1 auto; min-width: 0; padding: 6px 9px; border-radius: 6px;
+  border: 1px solid var(--lw-edge, rgba(255,255,255,0.15)); background: rgba(20, 32, 44, 0.7);
+  color: var(--lw-ink, #e8eef4); font: inherit; font-size: 12.5px;
+}
+.talk-input:focus, .hall-input:focus { outline: none; border-color: var(--accent, #63e8ff); }
+.talk-send, .hall-ask {
+  flex: 0 0 auto; padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--accent, #63e8ff); background: rgba(99, 232, 255, 0.14); color: var(--lw-ink, #e8eef4);
+}
+.talk-send:hover, .hall-ask:hover { background: rgba(99, 232, 255, 0.26); }
+.talk-send:disabled, .hall-ask:disabled, .talk-input:disabled, .hall-input:disabled { opacity: 0.55; cursor: progress; }
+
+/* ---------------------------------------------------------- voice row --- */
+/* Voice and Mic under the talk form. Both hide themselves when the browser cannot do it. */
+.talk-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.talk-voice[hidden] { display: none; }
+.talk-voice-btn {
+  flex: 0 0 auto; min-height: 32px; min-width: 64px; padding: 5px 12px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; touch-action: manipulation;
+  border: 1px solid var(--lw-edge, rgba(255,255,255,0.15)); background: rgba(20, 32, 44, 0.7); color: var(--lw-ink, #e8eef4);
+}
+.talk-voice-btn:hover { background: rgba(99, 232, 255, 0.16); }
+.talk-voice-btn:focus-visible { outline: 2px solid var(--accent, #63e8ff); outline-offset: 1px; }
+.talk-voice-btn[aria-pressed="true"] { border-color: var(--accent, #63e8ff); color: var(--accent, #63e8ff); background: rgba(99, 232, 255, 0.14); }
+.talk-voice-btn.is-listening {
+  border-color: var(--lw-warn, #ffb26b); color: var(--lw-warn, #ffb26b); background: rgba(255, 178, 107, 0.14);
+  animation: talk-listen 1.2s ease-in-out infinite;
+}
+.talk-voice-btn:disabled { opacity: 0.55; cursor: progress; }
+.talk-voice-btn[hidden] { display: none; }
+.talk-voice-status { flex: 1 1 100%; min-height: 1em; font-size: 11px; line-height: 1.3; color: var(--lw-dim, #9fb0bf); }
+@keyframes talk-listen {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 178, 107, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 178, 107, 0); }
+}
+
+/* ---------------------------------------------------------------- hall --- */
+.hall {
+  /* The HUD overlay is pointer-events: none; every panel opts back in, or its inputs are dead. */
+  pointer-events: auto; user-select: text;
+  /* Same berth as the Life panel: beside the roster, never under it. */
+  position: fixed; top: 12px; right: calc(min(340px, 92vw) + 12px); bottom: 12px; width: min(380px, calc(100vw - 24px));
+  overflow-y: auto; padding: 14px 16px; z-index: 46;
+  background: rgba(10, 16, 24, 0.92); color: var(--lw-ink, #e8eef4);
+  border: 1px solid var(--lw-edge, rgba(255,255,255,0.12)); border-left: 3px solid var(--lw-warn, #ffb26b);
+  border-radius: 10px; font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+}
+.hall-head { position: relative; padding-right: 36px; margin-bottom: 10px; }
+.hall-eyebrow { margin: 0; font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--lw-warn, #ffb26b); }
+.hall-title { margin: 2px 0 0; font-size: 18px; }
+.hall-status { margin: 4px 0 0; color: var(--lw-dim, #9fb0bf); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.hall-close {
+  position: absolute; top: 0; right: 0; border: 1px solid var(--lw-edge, rgba(255,255,255,0.15)); border-radius: 6px;
+  background: rgba(20, 32, 44, 0.7); color: inherit; font: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 3px 8px;
+}
+.hall-ask { border-color: var(--lw-warn, #ffb26b); background: rgba(255, 178, 107, 0.14); }
+.hall-ask:hover { background: rgba(255, 178, 107, 0.26); }
+.hall-question { margin: 10px 0 6px; padding: 8px 10px; border-left: 2px solid var(--lw-warn, #ffb26b); background: rgba(255,255,255,0.04); border-radius: 0 6px 6px 0; }
+.hall-replies { margin: 0; padding: 0; list-style: none; }
+.hall-reply { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.hall-who { align-self: flex-start; border: 0; padding: 0; background: none; color: var(--accent, #63e8ff); font: inherit; font-weight: 600; font-size: 11.5px; cursor: pointer; }
+.hall-line { margin-top: 1px; }
+.hall-pending { padding: 6px 0; color: var(--lw-dim, #9fb0bf); font-style: italic; }
+
+/* The roster's meeting button sits under the council chamber button. */
+.roster-meeting {
+  width: 100%; margin-bottom: 10px; padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--lw-edge, rgba(255,255,255,0.15)); background: rgba(20, 32, 44, 0.7); color: var(--lw-ink, #e8eef4);
+}
+.roster-meeting:hover { background: rgba(255, 178, 107, 0.16); }
+.roster-meeting.is-live { border-color: var(--lw-warn, #ffb26b); color: var(--lw-warn, #ffb26b); }
+
+@media (max-width: 760px) {
+  /* The roster is docked at the bottom on phones; the hall takes the top. */
+  .hall { right: 12px; left: 12px; width: auto; top: 12px; bottom: calc(46vh + 12px); }
+  .talk-lines { max-height: 18vh; }
+  .talk-voice-btn { min-height: 40px; padding: 7px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall, .talk { transition: none; }
+  .talk-voice-btn.is-listening { animation: none; }
+}

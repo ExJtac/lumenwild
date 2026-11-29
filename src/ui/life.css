@@ -1,0 +1,83 @@
+/* The Life panel and the filterable chronicle. Scoped to .life and .chronicle. */
+
+.life {
+  /* The HUD overlay is pointer-events: none; every panel opts back in, or its inputs are dead. */
+  pointer-events: auto; user-select: text;
+  /* Sits beside the roster, never under it: the roster is 340px wide on the right. */
+  position: fixed; top: 12px; right: calc(min(340px, 92vw) + 12px); bottom: 12px; width: min(380px, calc(100vw - 24px));
+  overflow-y: auto; padding: 14px 16px; z-index: 45;
+  background: rgba(10, 16, 24, 0.92); color: var(--lw-ink, #e8eef4);
+  border: 1px solid var(--lw-edge, rgba(255,255,255,0.12)); border-left: 3px solid var(--accent, #63e8ff);
+  border-radius: 10px; font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+}
+/* The portrait spans the three text rows; the buttons stay absolute in the top-right. */
+.life-head {
+  position: relative; padding-right: 60px; margin-bottom: 8px;
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "pic name" "pic epithet" "pic bio";
+  column-gap: 12px; align-items: start;
+}
+.life-portrait { grid-area: pic; }
+.life-portrait .portrait { border-radius: 10px; border-color: var(--accent, #63e8ff); }
+.life-name { grid-area: name; margin: 0; font-size: 18px; }
+.life-epithet { grid-area: epithet; margin: 2px 0 0; color: var(--lw-dim, #9fb0bf); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.life-bio { grid-area: bio; margin: 6px 0 0; color: var(--lw-dim, #9fb0bf); font-style: italic; }
+.life-close, .life-watch {
+  position: absolute; top: 0; border: 1px solid var(--lw-edge, rgba(255,255,255,0.15)); border-radius: 6px;
+  background: rgba(20, 32, 44, 0.7); color: inherit; font: inherit; cursor: pointer; padding: 3px 8px;
+}
+.life-close { right: 0; font-size: 16px; line-height: 1; }
+.life-watch { right: 34px; font-size: 11px; }
+.life-h { margin: 12px 0 4px; font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--lw-dim, #9fb0bf); }
+.life-doing { margin: 0; color: var(--lw-cyan, #63e8ff); }
+.life-think { margin: 4px 0 0; padding: 8px 10px; border-left: 2px solid var(--accent, #63e8ff); background: rgba(255,255,255,0.04); border-radius: 0 6px 6px 0; }
+.life-state { margin: 4px 0 0; color: var(--lw-dim, #9fb0bf); font-size: 11.5px; }
+
+.life-bar { display: grid; grid-template-columns: 78px 1fr 30px; align-items: center; gap: 8px; margin: 3px 0; font-size: 11px; }
+.life-bar-label { color: var(--lw-dim, #9fb0bf); text-transform: capitalize; }
+.life-bar-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.life-bar-track i { display: block; height: 100%; background: var(--lw-good, #7fe0a8); transition: width 0.3s; }
+.life-bar-track i[data-level="low"] { background: var(--lw-warn, #ffb26b); }
+.life-bar-track i[data-level="critical"] { background: var(--lw-bad, #ff7a6b); }
+.life-bar-value { text-align: right; color: var(--lw-dim, #9fb0bf); font-variant-numeric: tabular-nums; }
+
+.life-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.life-chip { padding: 2px 8px; border-radius: 12px; border: 1px solid var(--lw-edge, rgba(255,255,255,0.15)); font-size: 10.5px; text-transform: capitalize; }
+.life-chip.is-loud { border-color: var(--accent, #63e8ff); background: rgba(99, 232, 255, 0.12); }
+
+.life-list { margin: 0; padding: 0; list-style: none; }
+.life-entry { display: flex; flex-direction: column; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.life-stamp { font-size: 10px; color: var(--lw-dim, #9fb0bf); letter-spacing: 0.04em; }
+.life-line { margin-top: 1px; }
+.life-entry.is-work .life-line { color: var(--lw-cyan, #63e8ff); }
+.life-entry[data-phase="mind"] .life-line { color: var(--lw-ink, #e8eef4); padding-left: 8px; border-left: 2px solid var(--accent, #63e8ff); }
+.life-entry.is-social .life-line { color: #d8b8ff; }
+.life-entry.is-need .life-line { color: var(--lw-warn, #ffb26b); }
+.life-text { margin: 0; }
+.life-memory .life-list li { padding: 2px 0; color: var(--lw-dim, #9fb0bf); }
+
+/* ------------------------------------------------------------ chronicle --- */
+.chronicle-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.chronicle-head .chronicle-title { margin: 0; flex: 1 0 100%; }
+.chronicle-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.chronicle-tab, .chronicle-export {
+  padding: 2px 7px; border-radius: 5px; border: 1px solid var(--lw-edge, rgba(255,255,255,0.15));
+  background: rgba(20, 32, 44, 0.7); color: var(--lw-dim, #9fb0bf); font: inherit; font-size: 10.5px; cursor: pointer;
+}
+.chronicle-tab.is-active { color: var(--lw-ink, #e8eef4); border-color: var(--lw-cyan, #63e8ff); }
+.chronicle-export { margin-left: auto; }
+.chronicle-list { margin: 0; padding: 0; list-style: none; max-height: 30vh; overflow-y: auto; font-size: 11.5px; }
+.chronicle-entry { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.chronicle-entry:has(.chronicle-who) { grid-template-columns: auto auto 1fr; }
+.chronicle-entry:not(:has(.chronicle-who)) { grid-template-columns: auto 1fr; }
+.chronicle-stamp { font-size: 10px; color: var(--lw-dim, #9fb0bf); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chronicle-who { border: 0; padding: 0; background: none; color: var(--accent, #63e8ff); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.chronicle-text { color: var(--lw-ink, #e8eef4); }
+.chronicle-entry.is-thought .chronicle-text { color: var(--lw-dim, #9fb0bf); font-style: italic; }
+.chronicle-entry.is-council .chronicle-text { color: var(--lw-warn, #ffb26b); }
+.chronicle-entry.is-work .chronicle-text { color: var(--lw-cyan, #63e8ff); }
+
+@media (max-width: 760px) {
+  /* The roster is docked at the bottom on phones; the Life panel takes the top. */
+  .life { right: 12px; left: 12px; width: auto; top: 12px; bottom: calc(46vh + 12px); }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "lumenwild",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "An original procedural voxel-world exploration simulation.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/index.js",
+    "verify": "node verify.mjs && node society-verify.mjs && node envelope-verify.mjs && node talk-verify.mjs && node regrowth-verify.mjs && node fauna-verify.mjs && node bodylod-verify.mjs && node deploy-verify.mjs && node assembly-verify.mjs && node crafting-verify.mjs && node farming-verify.mjs && node social-verify.mjs && node roads-verify.mjs && node law-verify.mjs && node host-verify.mjs && node memory-verify.mjs && node feelings-verify.mjs && node voice-verify.mjs && node portraits-verify.mjs && node ledger-verify.mjs && node smooth-verify.mjs && node textures-verify.mjs && node props-verify.mjs && node lighting-verify.mjs && node observatory-verify.mjs && node broadcast-verify.mjs && node panels-verify.mjs && node audio-verify.mjs && node rave-render-verify.mjs && node guests-verify.mjs && node guest-render-verify.mjs && node beds-verify.mjs && node seek-verify.mjs && node rave-verify.mjs",
+    "music": "node scripts/music.mjs",
+    "start": "node scripts/dev.mjs",
+    "all": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "3.8.1"
+  },
+  "license": "MIT"
+}

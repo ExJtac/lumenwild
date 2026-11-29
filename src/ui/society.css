@@ -1,0 +1,237 @@
+/* Roster, council chamber and chronicle.
+   Shares the HUD's palette; every value here is scoped to society classes so it
+   cannot disturb the existing HUD layout. */
+
+:root {
+  --lw-roster-width: min(340px, 92vw);
+  --lw-ink: #eaf3f8;
+  --lw-dim: #93a6b4;
+  --lw-panel: rgba(10, 16, 24, 0.88);
+  --lw-edge: rgba(99, 232, 255, 0.22);
+  --lw-cyan: #63e8ff;
+  --lw-warn: #ffb26b;
+  --lw-bad: #ff7a6b;
+  --lw-good: #7fe0a8;
+}
+
+/* ---------------------------------------------------------------- roster --- */
+
+.roster {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: var(--lw-roster-width);
+  height: 100vh;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(8, 13, 20, 0.94), rgba(8, 13, 20, 0.8));
+  border-left: 1px solid var(--lw-edge);
+  color: var(--lw-ink);
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  pointer-events: auto;
+  z-index: 40;
+}
+
+.roster-title { margin: 0; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; }
+.roster-summary { margin: 4px 0 10px; color: var(--lw-dim); font-size: 11.5px; }
+
+.roster-modes { display: flex; gap: 6px; margin-bottom: 8px; }
+.roster-mode,
+.roster-council {
+  flex: 1;
+  padding: 7px 6px;
+  border: 1px solid var(--lw-edge);
+  border-radius: 7px;
+  background: rgba(20, 32, 44, 0.7);
+  color: var(--lw-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.roster-mode.is-active { background: rgba(99, 232, 255, 0.22); border-color: var(--lw-cyan); }
+.roster-council { width: 100%; margin-bottom: 10px; font-weight: 600; }
+.roster-council.is-live { border-color: var(--lw-warn); color: var(--lw-warn); animation: lw-pulse 1.6s ease-in-out infinite; }
+@keyframes lw-pulse { 50% { background: rgba(255, 178, 107, 0.16); } }
+.roster-mode:hover, .roster-council:hover { background: rgba(99, 232, 255, 0.16); }
+
+.roster-list { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 2px; }
+.roster-chronicle { flex: 0 0 auto; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--lw-edge); }
+
+.roster-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas: "id life possess" "doing mood mood" "bars bars bars";
+  gap: 2px 8px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--accent, var(--lw-edge));
+  border-radius: 6px;
+  background: rgba(18, 27, 38, 0.6);
+}
+.roster-row.is-council { background: rgba(26, 38, 52, 0.72); }
+.roster-row.is-subject { border-color: var(--lw-cyan); background: rgba(99, 232, 255, 0.12); }
+.roster-row.is-possessed { box-shadow: inset 0 0 0 1px var(--lw-cyan); }
+
+.roster-identity {
+  grid-area: id;
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
+}
+.roster-who { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.roster-name { font-size: 13px; }
+.roster-role { color: var(--lw-dim); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+.roster-doing { grid-area: doing; color: var(--lw-cyan); font-size: 11px; }
+.roster-mood { grid-area: mood; color: var(--lw-dim); font-size: 11px; text-align: right; }
+
+.roster-possess, .roster-life {
+  padding: 3px 8px;
+  border: 1px solid var(--lw-edge); border-radius: 5px;
+  background: transparent; color: var(--lw-dim);
+  font: inherit; font-size: 10.5px; cursor: pointer;
+}
+.roster-possess { grid-area: possess; }
+.roster-life { grid-area: life; }
+.roster-possess:hover, .roster-life:hover { color: var(--lw-ink); border-color: var(--lw-cyan); }
+
+.roster-bars { grid-area: bars; display: flex; gap: 3px; margin-top: 4px; }
+.roster-bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.roster-bar i { display: block; height: 100%; background: var(--lw-good); transition: width 0.3s linear; }
+.roster-bar i[data-level="low"] { background: var(--lw-warn); }
+.roster-bar i[data-level="critical"] { background: var(--lw-bad); }
+
+/* ------------------------------------------------------------ portraits --- */
+
+/* The host's painting when it has one; the 64 px canvas face otherwise, kept crisp. */
+.portrait {
+  display: block; flex: none; object-fit: cover;
+  border: 1px solid var(--lw-edge); border-radius: 6px;
+  background: rgba(20, 32, 44, 0.8);
+}
+.portrait.is-face { image-rendering: pixelated; }
+
+/* ------------------------------------------------------------ chronicle --- */
+
+.chronicle { margin-top: 12px; }
+.chronicle-title { margin: 0 0 5px; font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--lw-dim); }
+.chronicle-list { margin: 0; padding-left: 16px; color: var(--lw-dim); font-size: 11.5px; }
+.chronicle-list li { margin-bottom: 2px; }
+
+/* -------------------------------------------------------------- council --- */
+
+.council {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 18px;
+  box-sizing: border-box;
+  border: 1px solid var(--lw-edge);
+  border-radius: 12px;
+  background: var(--lw-panel);
+  backdrop-filter: blur(10px);
+  color: var(--lw-ink);
+  font: 13.5px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  z-index: 60;
+}
+
+.council-eyebrow { margin: 0; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--lw-cyan); }
+.council-title { margin: 4px 0 2px; font-size: 20px; }
+.council-question { margin: 0 0 10px; color: var(--lw-dim); }
+
+.council-standing { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 12px; font-size: 11px; }
+.council-standing-label { color: var(--lw-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.council-standing-value { color: var(--lw-cyan); font-weight: 600; }
+.council-standing-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.council-standing-bar i { display: block; height: 100%; background: var(--lw-cyan); transition: width 0.5s ease; }
+
+.council-stage { margin: 0 0 10px; color: var(--lw-warn); font-size: 12.5px; }
+
+.council-member {
+  display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 10px;
+  padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.council-member.is-moved .council-vote { color: var(--lw-good); }
+.council-member.is-held .council-vote { color: var(--lw-bad); }
+.council-member.is-aligned .council-vote { color: var(--lw-cyan); }
+
+.council-seat {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 0 0 0 9px; border: 0; border-left: 3px solid var(--accent, var(--lw-edge));
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.council-seat:hover .council-name { color: var(--lw-cyan); }
+.council-name { font-size: 13.5px; }
+.council-role { color: var(--lw-dim); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.045em; }
+
+.council-vote { display: block; font-weight: 600; font-size: 12.5px; }
+.council-line { margin: 2px 0 0; color: var(--lw-ink); font-style: italic; }
+.council-shift { display: inline-block; margin-top: 3px; color: var(--lw-dim); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+.council-tally { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--lw-edge); color: var(--lw-cyan); font-size: 12.5px; }
+
+.council-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 14px; }
+.council-option {
+  display: block; width: 100%; padding: 10px; text-align: left;
+  border: 1px solid var(--lw-edge); border-radius: 8px;
+  background: rgba(20, 32, 44, 0.65); color: var(--lw-ink); font: inherit; cursor: pointer;
+}
+button.council-option:hover { border-color: var(--lw-cyan); background: rgba(99, 232, 255, 0.14); }
+.council-option.is-directive { border-color: var(--lw-cyan); background: rgba(99, 232, 255, 0.18); }
+.council-option-label { display: block; font-size: 13.5px; }
+.council-option-detail { margin: 4px 0 6px; color: var(--lw-dim); font-size: 12px; }
+.council-option-backing { color: var(--lw-cyan); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.council-warn { margin: 14px 0 8px; color: var(--lw-bad); font-weight: 600; }
+.council-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.council-choice {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px; text-align: left;
+  border: 1px solid var(--lw-edge); border-radius: 8px;
+  background: rgba(20, 32, 44, 0.65); color: var(--lw-ink); font: inherit; cursor: pointer;
+}
+.council-choice span { color: var(--lw-dim); font-size: 11.5px; }
+.council-choice.is-overrule:hover { border-color: var(--lw-bad); background: rgba(255, 122, 107, 0.15); }
+.council-choice.is-defer:hover { border-color: var(--lw-good); background: rgba(127, 224, 168, 0.15); }
+.council-choice.is-redraft:hover { border-color: var(--lw-warn); background: rgba(255, 178, 107, 0.15); }
+
+.council-outcome { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--lw-edge); }
+.council-outcome-label { display: block; color: var(--lw-cyan); font-size: 15px; }
+.council-outcome-detail { margin: 3px 0 0; color: var(--lw-dim); }
+
+.council-close {
+  margin-top: 14px; padding: 8px 16px;
+  border: 1px solid var(--lw-edge); border-radius: 7px;
+  background: transparent; color: var(--lw-dim); font: inherit; cursor: pointer;
+}
+.council-close:hover { color: var(--lw-ink); border-color: var(--lw-cyan); }
+
+/* ------------------------------------------------------------- responsive - */
+
+/* Reserve the dock's space for HUD actions and readouts without moving the
+   crosshair away from the camera's centre. Floating detail cards can close. */
+@media (min-width: 761px) {
+  #hud:has(> .roster) .hud-right,
+  #hud:has(> .roster) .hud-top,
+  #hud:has(> .roster) .hud-hotbar {
+    right: calc(var(--lw-roster-width) + var(--lw-safe-r) + var(--lw-gap));
+  }
+}
+
+@media (max-width: 760px) {
+  .roster { width: 100vw; height: 46vh; top: auto; bottom: 0; border-left: 0; border-top: 1px solid var(--lw-edge); }
+  #hud:has(> .roster) .hud-right { max-height: calc(54vh - var(--lw-safe-t) - 54px); overflow-y: auto; }
+  .council { width: 96vw; max-height: 82vh; padding: 14px; }
+  .council-member { grid-template-columns: 1fr; gap: 4px; }
+  .council-title { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roster-bar i,
+  .council-standing-bar i { transition: none; }
+}

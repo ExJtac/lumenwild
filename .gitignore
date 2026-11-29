@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+agent_runs/
+# The living world's save, accounts and codes: never in the repo.
+data/
+data-*/
+# Hosting output and locally supplied audio are not source.
+.netlify/
+public/music/
+*.log

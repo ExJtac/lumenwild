@@ -1,0 +1,48 @@
+/* Floating cards: a grip to drag by, a minimise button, a home button once moved. */
+.is-floating { box-sizing: border-box; }
+.is-floating.is-moved { overflow-y: auto; }
+.is-floating.is-dragging { opacity: 0.92; cursor: grabbing; }
+.is-floating.is-dragging * { pointer-events: none; }
+.float-handle { cursor: grab; touch-action: none; }
+.float-grip {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: -6px -6px 8px; padding: 3px 6px 3px 10px; min-height: 20px;
+  border-radius: 8px 8px 0 0;
+  background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9fb0bf; font: 600 10.5px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0.08em; text-transform: uppercase; user-select: none;
+}
+.float-grip::before { content: '⋮⋮'; margin-right: 8px; opacity: 0.55; letter-spacing: -2px; }
+.float-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.float-controls { display: inline-flex; gap: 4px; margin-left: auto; }
+.float-btn {
+  width: 20px; height: 18px; padding: 0; border-radius: 5px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); color: #e8eef4;
+  font: 700 13px/1 system-ui, sans-serif;
+}
+.float-btn:hover { background: rgba(255, 255, 255, 0.18); }
+/* Minimised: only the grip (or the head that acts as one) stays. */
+.is-collapsed { bottom: auto !important; height: auto !important; min-height: 0 !important; overflow: hidden !important; padding-bottom: 6px !important; }
+.is-collapsed > :not(.float-handle) { display: none !important; }
+.is-collapsed > .float-grip { margin-bottom: 0; border-bottom: 0; border-radius: 8px; }
+/* Heads that double as grips: room for the controls at the right edge. */
+.signin-head .float-controls, .map-head .float-controls { margin-left: 6px; }
+/* The roster's grip sits flush with its top edge. */
+.roster > .float-grip { margin: -12px -12px 10px; border-radius: 0; }
+.roster.is-moved > .float-grip { border-radius: 8px 8px 0 0; }
+.roster.is-moved { height: auto; max-height: 80vh; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; }
+/* The curtain: hide every card with H or the eye; the clock and crosshair stay. */
+.curtain-btn {
+  position: fixed; left: 56px; bottom: 12px; z-index: 31;
+  width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  font: 16px/1 system-ui, sans-serif; color: #e8eef4;
+  background: rgba(12, 16, 24, 0.86); border: 1px solid rgba(255,255,255,0.18);
+  pointer-events: auto;
+}
+.curtain-btn:hover { background: rgba(255,255,255,0.16); }
+.curtain-btn[aria-pressed='true'] { background: rgba(99,232,255,0.22); border-color: rgba(99,232,255,0.6); }
+body.ui-hidden .roster, body.ui-hidden .hud-left, body.ui-hidden .hud-right, body.ui-hidden .hud-hotbar,
+body.ui-hidden .map, body.ui-hidden .signin, body.ui-hidden .welcome-help,
+body.ui-hidden .life, body.ui-hidden .hall, body.ui-hidden .envelope, body.ui-hidden .assembly,
+body.ui-hidden .ledger, body.ui-hidden .council { display: none !important; }
+@media (max-width: 760px) { .curtain-btn { bottom: calc(46vh + 12px); } }

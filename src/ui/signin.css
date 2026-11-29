@@ -1,0 +1,53 @@
+/* The sign-in bar: top right, small, never in the way of the valley. */
+.signin {
+  /* Top centre, clear of the roster on the right and the side panels beside it. Draggable. */
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  max-width: min(320px, calc(100vw - 20px));
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(12, 14, 20, 0.72);
+  color: #e8e6df;
+  font: 12px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  pointer-events: auto;
+  user-select: text;
+  backdrop-filter: blur(6px);
+}
+.signin-head { display: flex; align-items: center; gap: 8px; }
+.signin-who { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.signin[data-standing='member'] .signin-who { color: #9ad7a8; }
+.signin[data-standing='the Leader'] .signin-who { color: #f2c46d; }
+.signin-count { opacity: 0.7; white-space: nowrap; }
+.signin-toggle, .signin-submit, .signin-out {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.signin-toggle:hover, .signin-submit:hover, .signin-out:hover { background: rgba(255, 255, 255, 0.16); }
+.signin-form { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 8px; }
+.signin-input {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: inherit;
+}
+.signin-note { grid-column: 1 / -1; margin: 0; opacity: 0.75; }
+.signin-note.is-error { color: #f0a0a0; opacity: 1; }
+.signin-out { grid-column: 1 / -1; justify-self: end; }
+.signin-mint { grid-column: 1 / -1; justify-self: start; }
+.signin-codes { grid-column: 1 / -1; font: 12px/1.4 ui-monospace, monospace; background: rgba(0,0,0,0.35); color: inherit; border: 1px solid rgba(255,255,255,0.22); border-radius: 7px; padding: 6px; resize: none; }
+@media (max-width: 760px) {
+  /* The roster docks at the bottom on phones; the bar takes the top-right. */
+  .signin { top: 10px; left: auto; right: 10px; transform: none; font-size: 11px; }
+}

@@ -1,0 +1,243 @@
+/**
+ * @file Stylesheet for the Lumenwild heads-up display, the boot loader overlay
+ * and the `.touch-jump` button created by `src/player/controls.js`.
+ * @module ui/hud
+ *
+ * Owns exactly the class names listed in the CSS contract at the top of
+ * `src/ui/hud.js`. JS owns the inline height/opacity of `.hud-card-body`, the
+ * meter width, swatch colours and every `hidden` toggle, so this file never
+ * sets `display` on `.is-collapsed .hud-card-body` and keeps `[hidden]` hard.
+ * System font stack only, mobile-first, legible down to 360px wide.
+ */
+
+:root {
+  --lw-void: #0a1018;
+  --lw-panel: rgba(13, 21, 31, 0.72);
+  --lw-edge: rgba(99, 232, 255, 0.22);
+  --lw-edge-soft: rgba(168, 196, 214, 0.16);
+  --lw-cyan: #63e8ff;
+  --lw-cyan-dim: rgba(99, 232, 255, 0.55);
+  --lw-text: #dbe8f0;
+  --lw-muted: #8ea4b4;
+  --lw-warm: #d8cba4;
+  --lw-glow: 0 0 12px rgba(99, 232, 255, 0.35);
+  --lw-radius: 10px;
+  --lw-gap: 8px;
+  --lw-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lw-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  --lw-safe-t: env(safe-area-inset-top, 0px);
+  --lw-safe-r: env(safe-area-inset-right, 0px);
+  --lw-safe-b: env(safe-area-inset-bottom, 0px);
+  --lw-safe-l: env(safe-area-inset-left, 0px);
+}
+
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none;
+  background: var(--lw-void); color: var(--lw-text); font: 400 14px/1.45 var(--lw-font);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+
+#viewport { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+
+/* --- HUD shell ---------------------------------------------------------- */
+
+#hud, .hud {
+  position: fixed; inset: 0; z-index: 10;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.hud button, .hud .hud-card, .hud .hud-meter { pointer-events: auto; }
+
+.hud-crosshair {
+  position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border-radius: 50%; border: 1px solid rgba(99, 232, 255, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(10, 16, 24, 0.5);
+}
+.hud-crosshair::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%; background: var(--lw-cyan); box-shadow: var(--lw-glow);
+}
+
+/* --- shared panel skin + top bar ---------------------------------------- */
+
+.hud-clock, .hud-fps, .hud-target, .hud-status, .hud-card, .hud-meter, .hud-inventory, .hud-slot {
+  background: var(--lw-panel); border: 1px solid var(--lw-edge-soft);
+  border-radius: var(--lw-radius);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
+.hud-top {
+  position: absolute;
+  top: calc(var(--lw-safe-t) + var(--lw-gap));
+  left: calc(var(--lw-safe-l) + var(--lw-gap));
+  right: calc(var(--lw-safe-r) + var(--lw-gap));
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--lw-gap);
+}
+.hud-clock { display: flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-color: var(--lw-edge); }
+.hud-clock-time { font: 600 15px/1 var(--lw-mono); letter-spacing: 0.04em; color: var(--lw-text); }
+.hud-clock-phase { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lw-muted); }
+.hud-clock[data-phase="dawn"] .hud-clock-phase { color: #f0b58a; }
+.hud-clock[data-phase="day"] .hud-clock-phase { color: var(--lw-warm); }
+.hud-clock[data-phase="dusk"] .hud-clock-phase { color: #c08cc8; }
+.hud-clock[data-phase="night"] .hud-clock-phase { color: var(--lw-cyan-dim); }
+.hud-fps { padding: 5px 9px; font: 500 11px/1 var(--lw-mono); color: var(--lw-muted); white-space: nowrap; }
+
+/* --- left column: lumen meter + inventory -------------------------------- */
+
+.hud-left {
+  position: absolute;
+  top: calc(var(--lw-safe-t) + 46px);
+  left: calc(var(--lw-safe-l) + var(--lw-gap));
+  display: flex; flex-direction: column; gap: var(--lw-gap); width: min(46vw, 176px);
+}
+.hud-meter { position: relative; height: 22px; padding: 0; overflow: hidden; border-color: var(--lw-edge); }
+.hud-meter-fill {
+  display: block; height: 100%; width: 0; box-shadow: var(--lw-glow);
+  background: linear-gradient(90deg, rgba(99, 232, 255, 0.35), var(--lw-cyan));
+  transition: width 0.25s ease-out;
+}
+.hud-meter-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font: 600 11px/1 var(--lw-font); letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(10, 16, 24, 0.9);
+}
+.hud-inventory { padding: 6px 8px; max-height: 34vh; overflow-y: auto; }
+.hud-inv-row { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; font-size: 12px; }
+.hud-inv-key { color: var(--lw-muted); text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; }
+.hud-inv-count { font: 600 12px/1.4 var(--lw-mono); color: var(--lw-cyan); }
+.hud-inv-empty { margin: 0; font-size: 12px; font-style: italic; color: var(--lw-muted); }
+
+/* --- right column: cards, lore, actions ---------------------------------- */
+
+.hud-right {
+  position: absolute;
+  top: calc(var(--lw-safe-t) + 46px);
+  right: calc(var(--lw-safe-r) + var(--lw-gap));
+  display: flex; flex-direction: column; gap: var(--lw-gap); width: min(52vw, 220px);
+  max-height: calc(100% - var(--lw-safe-t) - var(--lw-safe-b) - 170px);
+}
+.hud-card { padding: 6px 8px; border-color: var(--lw-edge); }
+.hud-card-toggle {
+  display: block; width: 100%; margin: 0; padding: 2px 0; border: 0; background: none;
+  font: 600 11px/1.3 var(--lw-font); letter-spacing: 0.1em; text-transform: uppercase;
+  text-align: left; color: var(--lw-cyan); cursor: pointer;
+}
+button.hud-card-toggle::after { content: " \2013"; color: var(--lw-muted); }
+.is-collapsed > button.hud-card-toggle::after { content: " +"; }
+.hud-card-body { overflow: hidden; }
+.hud-hint-row { display: flex; align-items: baseline; gap: 6px; padding: 1px 0; font-size: 11.5px; }
+.hud-hint-key {
+  flex: 0 0 auto; min-width: 58px; padding: 1px 4px; border-radius: 4px;
+  border: 1px solid var(--lw-edge-soft); background: rgba(99, 232, 255, 0.06);
+  font: 500 10.5px/1.3 var(--lw-mono); color: var(--lw-text);
+}
+.hud-hint-text { color: var(--lw-muted); }
+.hud-lore { overflow-y: auto; }
+.hud-lore-body { margin: 4px 0 0; font-size: 12.5px; color: var(--lw-text); }
+.hud-lore.is-loading .hud-lore-body { color: var(--lw-muted); font-style: italic; }
+.hud-actions { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.hud-btn {
+  flex: 1 1 auto; min-width: 52px; min-height: 34px; padding: 6px 8px;
+  border: 1px solid var(--lw-edge); border-radius: 8px; background: var(--lw-panel);
+  font: 600 11.5px/1 var(--lw-font); letter-spacing: 0.06em; color: var(--lw-text);
+  cursor: pointer; transition: background 0.18s ease, color 0.18s ease;
+}
+.hud-btn:hover, .hud-btn:focus-visible { background: rgba(99, 232, 255, 0.16); color: #fff; }
+.hud-btn:active { background: rgba(99, 232, 255, 0.28); }
+
+/* --- hotbar, target readout, status -------------------------------------- */
+
+.hud-hotbar {
+  position: absolute;
+  left: calc(var(--lw-safe-l) + 4px);
+  right: calc(var(--lw-safe-r) + 4px);
+  bottom: calc(var(--lw-safe-b) + var(--lw-gap));
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+}
+.hud-slot {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 54px; min-height: 54px; padding: 5px 2px 4px; border-radius: 9px;
+  color: var(--lw-muted); cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.hud-slot.is-active {
+  border-color: var(--lw-cyan); color: var(--lw-text);
+  box-shadow: var(--lw-glow); transform: translateY(-4px);
+}
+.hud-slot-swatch {
+  display: block; width: 22px; height: 22px; border-radius: 5px;
+  box-shadow: inset 0 -6px 8px rgba(10, 16, 24, 0.45);
+}
+.hud-slot-key { position: absolute; top: 2px; left: 4px; font: 600 9px/1 var(--lw-mono); color: var(--lw-cyan-dim); }
+.hud-slot-name { font-size: 9.5px; letter-spacing: 0.02em; }
+.hud-target, .hud-status {
+  position: absolute; left: 50%; transform: translateX(-50%); padding: 5px 12px;
+  font: 500 12px/1.3 var(--lw-font); white-space: nowrap; text-align: center;
+}
+.hud-target { bottom: calc(var(--lw-safe-b) + 74px); color: var(--lw-muted); }
+.hud-status { top: calc(50% + 40px); border-color: var(--lw-edge); color: var(--lw-cyan); }
+
+/* --- touch jump button (positioned inline by controls.js) ---------------- */
+
+.touch-jump { margin-bottom: var(--lw-safe-b); box-shadow: 0 0 16px rgba(99, 232, 255, 0.25); }
+.touch-jump:active { box-shadow: 0 0 22px rgba(99, 232, 255, 0.5); }
+
+/* --- boot loader --------------------------------------------------------- */
+
+#loader {
+  position: fixed; inset: 0; z-index: 40; gap: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--lw-safe-t) var(--lw-safe-r) var(--lw-safe-b) var(--lw-safe-l);
+  background: radial-gradient(circle at 50% 42%, #12202e 0%, var(--lw-void) 70%);
+}
+#loader p { margin: 0; font-size: 13px; letter-spacing: 0.1em; color: var(--lw-muted); }
+.loader-bar {
+  position: relative; width: min(62vw, 240px); height: 4px;
+  overflow: hidden; border-radius: 2px; background: rgba(99, 232, 255, 0.12);
+}
+.loader-bar > i {
+  position: absolute; top: 0; left: 0; width: 40%; height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--lw-cyan), transparent);
+  animation: lw-loader 1.15s ease-in-out infinite;
+}
+@keyframes lw-loader {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+/* --- responsive + preference queries ------------------------------------- */
+
+@media (max-width: 420px) {
+  .hud-left, .hud-right { width: 150px; }
+  .hud-slot { width: 40px; min-height: 44px; }
+  .hud-slot-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hud-hint-key { min-width: 48px; }
+  .hud-target { white-space: normal; max-width: 84vw; }
+}
+
+@media (max-height: 480px) {
+  .hud-inventory { max-height: 22vh; }
+  .hud-right { max-height: calc(100% - var(--lw-safe-t) - var(--lw-safe-b) - 120px); }
+}
+
+/* Touch devices keep the controls card (its "Touch" row is the only on-screen
+   explanation of the virtual stick) and the FPS readout, which the contract
+   requires on every device. Only the 1-8 hotbar digits, which no touch player
+   can press, are dropped. */
+@media (pointer: coarse) {
+  .hud-slot-key { display: none; }
+  .hud-btn { min-height: 42px; }
+  .hud-slot { min-height: 52px; }
+  .hud-hotbar { right: calc(var(--lw-safe-r) + 108px); justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+  }
+  .hud-slot.is-active { transform: none; }
+  .loader-bar > i { width: 100%; background: var(--lw-cyan-dim); }
+}

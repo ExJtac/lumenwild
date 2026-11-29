@@ -1,0 +1,75 @@
+/* The broadcast's panels: the cast card and the chronicle in a left column,
+   the valley updates strip along the bottom. Read-only; nothing here takes a
+   pointer. Sized for a 1080p stream after YouTube's compression. */
+
+.cast, .blog, .strip {
+  position: fixed; z-index: 40; pointer-events: none; box-sizing: border-box;
+  color: #f4f6fb; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: clamp(13px, 1.05vw, 18px);
+  background: rgba(8, 14, 26, 0.66); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px;
+}
+
+/* --- the cast card --- */
+.cast { left: 1.5vw; top: 2vh; width: 26vw; max-height: 46vh; overflow: hidden; padding: 0.7em 0.9em;
+  border-left: 4px solid #4c8dff; opacity: 0; transform: translateX(-10px); transition: opacity 0.45s ease, transform 0.45s ease; }
+.cast.is-on { opacity: 1; transform: none; }
+.cast-person + .cast-person, .cast-between + .cast-person { margin-top: 0.6em; padding-top: 0.6em; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.cast-head { display: flex; gap: 0.8em; align-items: center; }
+.cast-face { flex: 0 0 auto; width: clamp(56px, 5.2vw, 112px); height: clamp(56px, 5.2vw, 112px); border-radius: 8px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); }
+.cast-face .portrait { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cast-titles { min-width: 0; }
+.cast-name { margin: 0; font-size: clamp(17px, 1.6vw, 28px); font-weight: 700; line-height: 1.1; }
+.cast-epithet { margin: 0.1em 0 0; color: #ffd9d9; font-style: italic; }
+.cast-role { margin: 0.1em 0 0; color: #cfe0ff; text-transform: lowercase; }
+.cast-mood { margin: 0.15em 0 0; opacity: 0.9; }
+.cast-mood:empty { display: none; }
+.cast-health { margin-top: 0.5em; }
+.cast-health .cast-bar-fill { background: #ff5a5a; }
+.cast-needs, .cast-feelings { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3em 0.8em; margin-top: 0.55em; }
+.cast-feelings { grid-template-columns: 1fr 1fr; margin-top: 0.45em; }
+.cast-bar { position: relative; display: flex; align-items: center; height: 1.55em; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.cast-bar-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #4c8dff; transition: width 0.6s ease; }
+.cast-feelings .cast-bar { height: 1.4em; }
+.cast-feelings .cast-bar-fill { background: #9fd4ff; }
+.cast-bar-label { position: relative; padding-left: 0.45em; font-size: 0.86em; line-height: 1; text-transform: lowercase; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); letter-spacing: 0.01em; }
+.cast-doing { margin: 0.55em 0 0; color: #ffffff; }
+.cast-doing::before { content: 'now: '; color: #cfe0ff; }
+.cast-thought { margin: 0.3em 0 0; font-style: italic; opacity: 0.94; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cast-thought:empty, .cast-bond:empty, .cast-brought:empty, .cast-between:empty { display: none; }
+.cast-bond { margin: 0.3em 0 0; color: #ffd9d9; }
+.cast-brought { margin: 0.2em 0 0; color: #cfe0ff; }
+.cast-notes { list-style: none; margin: 0.3em 0 0; padding: 0; }
+.cast-note { margin: 0; padding-left: 0.6em; border-left: 2px solid rgba(255, 255, 255, 0.25); font-size: 0.9em; line-height: 1.3; opacity: 0.9;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cast-note + .cast-note { margin-top: 0.15em; }
+.cast-between { margin: 0.5em 0 0; text-align: center; color: #ffd166; }
+
+/* --- the chronicle --- */
+.blog { bottom: 11.8vh !important; left: 1.5vw; top: 50vh; bottom: 10vh; width: 26vw; display: flex; flex-direction: column; overflow: hidden; padding: 0.5em 0.9em 0.6em; }
+.blog-head { margin: 0 0 0.35em; font-size: 0.85em; letter-spacing: 0.14em; text-transform: uppercase; color: #cfe0ff; }
+.blog-list { flex: 1 1 auto; min-height: 0; overflow: hidden; font-size: 0.92em; line-height: 1.32;
+  mask-image: linear-gradient(to bottom, transparent, black 8%); -webkit-mask-image: linear-gradient(to bottom, transparent, black 8%); }
+.blog-row { display: block; padding: 0.12em 0.25em; border-radius: 4px; opacity: 0.84; }
+.blog-row.is-subject { background: rgba(76, 141, 255, 0.18); opacity: 1; }
+.blog-time { color: #9fb3d1; font-variant-numeric: tabular-nums; margin-right: 0.45em; }
+.blog-who { font-weight: 600; margin-right: 0.35em; }
+.blog-row[data-kind='thought'] { font-style: italic; }
+.blog-row[data-kind='thought'] .blog-text { color: #a9d4ff; }
+.blog-row[data-kind='social'] .blog-text { color: #ffb3c6; }
+.blog-row[data-kind='council'] .blog-text { color: #ffd166; }
+.blog-row[data-kind='build'] .blog-text { color: #9be7a5; }
+.blog-row[data-kind='event'] .blog-text { color: #ff8a8a; }
+.blog-row[data-kind='work'] .blog-text { color: #d5dbe6; }
+.blog-row[data-kind='need'] .blog-text { color: #ffcf7a; }
+
+/* --- the strip --- */
+.strip { left: 1.5vw; right: 1.5vw; bottom: 1.5vh; height: 6.5vh; display: flex; align-items: center; gap: 1em; padding: 0 1em;
+  border-top: 2px solid #ff5a5a; white-space: nowrap; }
+.strip-head { flex: 0 0 auto; color: #ff8a8a; letter-spacing: 0.14em; font-size: 0.8em; }
+.strip-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: clamp(15px, 1.3vw, 24px); transition: opacity 0.3s ease; }
+.strip.is-fresh .strip-text { opacity: 0.35; }
+.strip-stats { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #cfe0ff; font-size: 0.85em; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { .cast, .cast-bar-fill, .strip-text { transition: none; } }
